@@ -6,7 +6,7 @@ history, so the numbers don't vanish when next week overwrites the grid.
 - **Source:** the `Stats` tab of the shared "Robert" sheet.
 - **Store:** `data/history.db` (SQLite, the source of truth) + CSV mirrors in
   `data/`, committed to this repo.
-- **Runs:** every Monday evening Pacific on GitHub Actions. No computer of
+- **Runs:** every Monday morning Pacific on GitHub Actions. No computer of
   yours needs to be on.
 - **Dashboard:** <https://rgrunau.github.io/nutrition-tracker/>, rebuilt after
   every run.
@@ -124,16 +124,18 @@ existing rows keep their old dates.
 
 The grid is overwritten each week, so the job has to run *after* a week is
 complete but *before* you start entering the next one. The archive runs every
-**Tuesday at 04:23 UTC**, which is **Monday 8:23 PM PST / 9:23 PM PDT**: after the
-coach's Monday feedback, before the new week starts.
+**Monday at 17:23 UTC**, which is **Monday 9:23 AM PST / 10:23 AM PDT**: the
+Monday-to-Sunday week is finished, and the new week isn't entered yet.
 
 GitHub's `cron` is UTC only and has no timezone setting, so the Pacific time
-shifts by an hour with daylight saving. It's already Tuesday in UTC when the job
-runs, so `week_ending_for()` files the run under the Monday that just ended.
+shifts by an hour with daylight saving. `week_ending_for()` files a Monday run
+under that Monday, and a run that slips past midnight UTC into Tuesday under the
+same Monday.
 
 GitHub can start scheduled runs late, by hours when it's busy and worst
-exactly on the hour. The first run in this repo started almost 10 hours late,
-which is why the slot is early in the evening and on an odd minute. To change
+exactly on the hour. Runs here have started 10 to 18 hours late, which is why
+the slot is Monday morning and on an odd minute: a late start still lands
+Monday evening, before the new week's grid is filled in. To change
 it, edit the `cron` line in `.github/workflows/weekly.yml`.
 
 ### Common tasks
